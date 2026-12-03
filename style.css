@@ -90,14 +90,20 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pop input { width: 18px; height: 18px; accent-color: var(--focus); flex: none; }
 .pop .nc { font-size: 12px; color: var(--faint); white-space: nowrap; }
 
-/* 種類で絞る */
-.filters { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 12px; align-items: center; }
+/* 種類で絞る：上部のいちばん下の線に乗るタブ。選んだものだけ太字＋太い下線
+   （入力のチップ＝丸、表の種類＝パステルの札、と形を分ける） */
+.filters { display: flex; flex-wrap: wrap; column-gap: 24px; align-items: flex-end; margin: 6px 0 -1px; }
 .filters:empty { display: none; }
-.filters .lead { font-size: 13px; color: var(--sub); margin-right: 4px; }
-.fk { display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent; border-radius: 8px; padding: 4px 10px; font-size: 14px; background: var(--panel); min-height: 34px; }
-.fk .n { color: var(--sub); font-size: 12px; }
-.fk[aria-pressed="true"] { border-color: var(--ink); background: var(--bg); font-weight: 700; }
-.filters .sum { margin-left: auto; font-size: 13px; color: var(--sub); white-space: nowrap; }
+.filters .lead { font-size: 13px; color: var(--sub); padding-bottom: 11px; margin-right: -8px; }
+.fk {
+  display: inline-flex; align-items: center; gap: 7px; border: 0; border-bottom: 3px solid transparent; border-radius: 0;
+  background: transparent; padding: 8px 2px; font-size: 15px; color: var(--sub); min-height: 44px;
+}
+.fk:hover { color: var(--ink); border-bottom-color: var(--line2); }
+.fk .kd { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--kd); }
+.fk .n { color: var(--faint); font-size: 13px; }
+.fk[aria-pressed="true"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--ink); }
+.fk[aria-pressed="true"] .n { color: var(--ink); }
 
 /* ---------- 結果 ---------- */
 main { padding-bottom: 80px; }

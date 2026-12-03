@@ -228,7 +228,7 @@
     const np = res.groups.reduce((a, g) => a + g.products.length, 0);
     const L = {
       short: ["2文字以上で入力", "warn"],
-      hit: [`${np}品目・注意${res.rows.length}件`, "hit"],
+      hit: [`${np}品目・注意${res.groups.reduce((a, g) => a + g.rows.length, 0)}件`, "hit"],
       none: ["特殊条件なし", "none"],
       pending: ["採用品・未確認", "warn"],
       unknown: ["採用品に該当なし", "warn"],
@@ -293,25 +293,25 @@
     $filters.replaceChildren();
     if (!out || !out.results.some((r) => r.rows.length)) return;
     const cnt = new Map();
-    for (const res of out.results) for (const x of res.rows) cnt.set(x.row["種類"], (cnt.get(x.row["種類"]) || 0) + 1);
+    for (const res of out.results) for (const g of res.groups) for (const r of g.rows) cnt.set(r["種類"], (cnt.get(r["種類"]) || 0) + 1);
     if (kindFilter && !cnt.get(kindFilter)) kindFilter = null;
     $filters.append(el("span", "lead", "種類で絞る"));
+    const total = out.results.reduce((a, r) => a + r.groups.reduce((b, g) => b + g.rows.length, 0), 0);
     const all = el("button", "fk", "すべて");
+    all.append(el("span", "n", String(total)));
     all.type = "button";
     all.setAttribute("aria-pressed", String(!kindFilter));
     all.addEventListener("click", () => { kindFilter = null; render(); });
     $filters.append(all);
     for (const k of KIND_ORDER) {
       if (!cnt.get(k)) continue;
-      const b = el("button", "fk");
+      const b = el("button", `fk ${KIND_CLASS[k]}`);
       b.type = "button";
-      b.append(kindTag(k), el("span", "n", String(cnt.get(k))));
+      b.append(el("span", "kd"), document.createTextNode(k), el("span", "n", String(cnt.get(k))));
       b.setAttribute("aria-pressed", String(kindFilter === k));
       b.addEventListener("click", () => { kindFilter = kindFilter === k ? null : k; render(); });
       $filters.append(b);
     }
-    const total = out.results.reduce((a, r) => a + r.rows.length, 0);
-    $filters.append(el("span", "sum", `${out.tokens.length}剤入力・注意 ${total}件`));
   }
 
   function render() {

@@ -85,6 +85,12 @@
     return false;
   }
 
+  // 行の中身が同じかを見る鍵（品名以外のすべて）
+  function sameKey(r) {
+    return JSON.stringify([r["種類"], r["条件"], r["要約"], r["原文"], r["欄"], r["成分名"], r["薬効分類"],
+      r["小分類"], r["手術・検査関連"], r["効果判定"], r["EP"], r["状態"]]);
+  }
+
   // データの下ごしらえ。products（採用品一覧）は無くても動く（古いデータのとき）
   function buildIndex(rows, products) {
     const rowCanon = new Set();
@@ -145,7 +151,9 @@
     const ingHit = new Set();
     for (const [name, keys] of index.ingredients) if (keys.some((k) => k.startsWith(tok.key))) ingHit.add(name);
 
-    const groups = new Map();
+    // 中身がまったく同じ行（例：アジルサルタン錠とOD錠で、別の行に同じ文）は1回にまとめ、品名を並べる。
+    // 成分名・原文・EP・状態まで同じものだけをまとめる（文は1文字も変えない）
+    const entries = new Map();   // 中身 -> { row, products }
     const hitRows = [];
     for (const r of index.rows) {
       const byProd = r["採用品"].filter((p) => prodHit.has(p));
@@ -153,12 +161,19 @@
       if (!byProd.length && !byIng) continue;
       const matched = (byProd.length ? byProd : r["採用品"]).filter((p) => !ex.has(p));
       if (!matched.length) continue;
-      const gk = matched.join("、");
-      if (!groups.has(gk)) groups.set(gk, { products: matched, rows: [], ings: [] });
-      const g = groups.get(gk);
-      g.rows.push(r);
-      if (r["成分名"] && !g.ings.includes(r["成分名"])) g.ings.push(r["成分名"]);
       hitRows.push({ row: r, matched });
+      const dk = sameKey(r);
+      if (!entries.has(dk)) entries.set(dk, { row: r, products: [] });
+      const e = entries.get(dk);
+      for (const p of matched) if (!e.products.includes(p)) e.products.push(p);
+    }
+    const groups = new Map();
+    for (const e of entries.values()) {
+      const gk = e.products.join("、");
+      if (!groups.has(gk)) groups.set(gk, { products: e.products, rows: [], ings: [] });
+      const g = groups.get(gk);
+      g.rows.push(e.row);
+      if (e.row["成分名"] && !g.ings.includes(e.row["成分名"])) g.ings.push(e.row["成分名"]);
     }
     const master = index.master ? index.master.filter((m) => m.keys.some((k) => k.startsWith(tok.key))) : [];
     return { tooShort: false, groups: [...groups.values()], rows: hitRows, master };
@@ -225,8 +240,20 @@
         });
         if (found.length) {
           res.partners.set(r._id, found);
-          highlights.push({ token: res.token, row: r, matched: h.matched, partners: found });
+          // 同じ中身の行は1回にまとめ、品名を並べる
+          const dk = res.token.key + "|" + sameKey(r);
+          const same = highlights.find((x) => x.dk === dk);
+          if (same) { for (const p of h.matched) if (!same.matched.includes(p)) same.matched.push(p); }
+          else highlights.push({ dk, token: res.token, row: r, matched: h.matched.slice(), partners: found });
         }
+      }
+    });
+    // まとめた行（2つ目以降）にも、代表の行と同じ相手の印を付ける
+    results.forEach((res) => {
+      for (const g of res.groups) for (const r of g.rows) {
+        if (res.partners.has(r._id)) continue;
+        const twin = res.rows.find((h) => h.row !== r && sameKey(h.row) === sameKey(r) && res.partners.has(h.row._id));
+        if (twin) res.partners.set(r._id, res.partners.get(twin.row._id));
       }
     });
     return { tokens, results, highlights };
