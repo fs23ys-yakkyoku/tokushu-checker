@@ -5,26 +5,46 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>特殊条件チェッカー</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top">
-  <div class="title-row">
-    <h1>特殊条件チェッカー</h1>
-    <div id="dataStatus" class="data-status" aria-live="polite">データを読み込み中…</div>
+<header class="top" id="top">
+  <div class="wrap">
+    <div class="bar">
+      <h1>特殊条件チェッカー</h1>
+      <div id="dataStatus" class="data-status" aria-live="polite">データを読み込み中…</div>
+    </div>
+    <div class="entry">
+      <label for="q" class="sr-only">処方の薬（スペースか改行で区切る）</label>
+      <textarea id="q" rows="1" autocomplete="off" spellcheck="false"
+        placeholder="処方の薬を、スペースか改行で区切って入力（例：アジル バイアス ワーファ）" disabled></textarea>
+      <button class="clear" id="clear" type="button">クリア<small>Esc</small></button>
+    </div>
+    <div class="chips" id="chips" aria-live="polite"></div>
+    <div class="filters" id="filters"></div>
   </div>
-  <label for="q" class="sr-only">処方の薬（スペースか改行で区切る）</label>
-  <textarea id="q" rows="2" autocomplete="off" spellcheck="false"
-    placeholder="処方の薬をスペースか改行で区切って入力（例：アジル バイアス タケルダ）　Escで全部消す" disabled></textarea>
 </header>
 
-<main id="results" aria-live="polite">
-  <p class="hint">薬の名前（品名または成分名の先頭の数文字）を入力すると、特殊条件の注意があるものだけがカードで出ます。</p>
+<main class="wrap">
+  <div class="stale" id="stale" role="alert" hidden>
+    <span aria-hidden="true">⚠</span>
+    <span><b id="staleMin">5分前</b>の入力です。別の患者さんの入力が残っていないか確認してください。</span>
+    <button type="button" id="staleClear">クリア</button>
+    <button type="button" id="staleKeep">このまま使う</button>
+  </div>
+  <div id="results">
+    <p class="hint">処方の薬を<b>スペースか改行で区切って</b>入力すると、特殊条件の注意がある薬だけが表で出ます。</p>
+  </div>
 </main>
 
 <footer class="bottom">
-  <strong>最終判断は最新の添付文書で確認すること</strong>
-  <span id="counts" class="counts"></span>
+  <div class="wrap">
+    <strong>最終判断は最新の添付文書で確認すること</strong>
+    <span id="counts" class="counts"></span>
+  </div>
 </footer>
 
 <script src="config.js"></script>
