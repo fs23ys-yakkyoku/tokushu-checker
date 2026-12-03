@@ -114,23 +114,26 @@ body.is-stale #results { opacity: .42; filter: grayscale(.4); }
 .error { color: var(--red-ink); background: var(--red-bg); border-left: 6px solid var(--red); padding: 12px 16px; border-radius: 4px 10px 10px 4px; margin-top: 18px; }
 
 /* 相手の薬あり（最上段） */
-.alert { margin-top: 18px; background: var(--red-bg); border-left: 6px solid var(--red); border-radius: 4px 12px 12px 4px; padding: 12px 16px 6px; }
+.alert { margin-top: 18px; background: var(--red-bg); border-left: 6px solid var(--red); border-radius: 4px 12px 12px 4px; padding: 12px 16px 16px; }
 .alert > .ah { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; color: var(--red-ink); }
 .alert > .ah h2 { margin: 0; font-size: 18px; font-weight: 700; }
 .alert > .ah .note { font-size: 13px; margin-left: auto; }
-.alert .rows { background: var(--bg); border-radius: 8px; margin: 10px 0 8px; padding: 0 12px; }
+.alert .blk { margin-top: 12px; border-color: color-mix(in srgb, var(--red) 30%, var(--line2)); }
 
-/* 薬ごとのブロック */
-.blk { margin-top: 22px; }
-.bh { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; padding-bottom: 6px; border-bottom: 2px solid var(--ink); }
+/* 薬ごとの箱：箱＝薬1剤、箱の中の細い線＝注意1件。見出しは淡いグレーの帯 */
+.blk { margin-top: 32px; border: 1px solid var(--line2); border-radius: 10px; background: var(--bg); overflow: hidden; }
+.bh { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.blk > .row, .blk > .also { margin-inline: 16px; }
+.blk > .row.unc { margin-left: 4px; }
+.blk > .also { padding-bottom: 10px; }
 .bh h2 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.35; }
 .bh .ing { font-size: 13px; color: var(--sub); }
-.bh .tok { font-size: 13px; color: var(--sub); background: var(--panel); border-radius: 6px; padding: 0 8px; }
+.bh .tok { font-size: 13px; color: var(--sub); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 0 8px; }
 .bh .cnt { margin-left: auto; font-size: 13px; color: var(--sub); white-space: nowrap; }
 .also { font-size: 13px; color: var(--sub); padding: 6px 0 0; }
 
 /* 注意のない語の1行 */
-.line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; margin-top: 14px; padding: 10px 14px; border-radius: 4px 10px 10px 4px; background: var(--panel); border-left: 6px solid var(--line2); }
+.line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; margin-top: 32px; padding: 10px 14px; border-radius: 4px 10px 10px 4px; background: var(--panel); border-left: 6px solid var(--line2); }
 .line h2 { margin: 0; font-size: 17px; font-weight: 700; }
 .line .what { font-size: 15px; color: var(--sub); }
 .line .prods { flex-basis: 100%; font-size: 13px; color: var(--faint); }

@@ -334,9 +334,24 @@
       const ah = el("div", "ah");
       ah.append(el("h2", null, `⚠ 同じ処方の中に相手の薬があります　${out.highlights.length}件`));
       ah.append(el("span", "note", "自動判定は品名・成分名の文字の一致だけ。「〜系」などの分類名は目で確認"));
-      const rows = el("div", "rows");
-      for (const x of out.highlights) rows.append(rowEl(x.row, { who: x.matched.join("、"), partners: x.partners }));
-      a.append(ah, rows);
+      a.append(ah);
+      // 薬ごとの箱にまとめる（見出しの帯に品名。下の薬ごとの箱と同じ作り）
+      const byDrug = new Map();
+      for (const x of out.highlights) {
+        const k = x.matched.join("、");
+        if (!byDrug.has(k)) byDrug.set(k, []);
+        byDrug.get(k).push(x);
+      }
+      for (const [name, xs] of byDrug) {
+        const blk = el("div", "blk");
+        const bh = el("div", "bh");
+        bh.append(el("h2", null, name));
+        bh.append(el("span", "tok", `「${xs[0].token.text}」`));
+        bh.append(el("span", "cnt", `相手の薬あり ${xs.length}件`));
+        blk.append(bh);
+        for (const x of xs) blk.append(rowEl(x.row, { partners: x.partners }));
+        a.append(blk);
+      }
       $results.append(a);
     }
     // 入力した語ごと（入力した順）
